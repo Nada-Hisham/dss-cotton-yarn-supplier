@@ -3,13 +3,14 @@ import pandas as pd
 import numpy as np
 import plotly.express as px
 
-# استيراد ملفات الخوارزميات بتاعة إمامة وحياة
+# Import decision-making algorithm modules
 from decision_matrix import solve_decision_matrix
 from decision_analysis import solve_decision_analysis
 
-# إعدادات الصفحة
+# Configure page title, icon, and layout
 st.set_page_config(page_title="DSS Project", page_icon="🧭", layout="wide")
 
+# Custom CSS styling for section cards and headings
 st.html("""
 <style>
 
@@ -23,23 +24,7 @@ st.html("""
     padding: 16px !important;
 }
 
-@media (max-width: 768px) {
-    div[data-testid="stHorizontalBlock"]:has(.st-key-section_a) {
-        display: flex !important;
-        flex-direction: column !important;
-    }
-    div[data-testid="stColumn"]:has(.st-key-section_a) {
-        display: contents !important;
-    }
-    div[data-testid="stColumn"]:has(.st-key-section_b) {
-        display: contents !important;
-    }
-    .st-key-section_a { order: 1 !important; }
-    .st-key-section_b { order: 2 !important; }
-    .st-key-section_c { order: 3 !important; }
-}
-
-/* Headings */
+/* Section headings styling */
 .st-key-section_a h2,
 .st-key-section_b h2,
 .st-key-section_c h2,
@@ -54,7 +39,7 @@ st.html("""
 </style>
 """)
 
-# دالة مساعدة لتوسيط الكلام والأرقام في جداول Streamlit
+# Helper function to center-align text and numeric values in Streamlit tables
 def get_centered_config(df: pd.DataFrame, format_dict: dict = None):
     cfg = {}
     for col in df.columns:
@@ -65,17 +50,17 @@ def get_centered_config(df: pd.DataFrame, format_dict: dict = None):
     return cfg
 
 # ==============================================================================
-# ترويسة الصفحة
+# Application Header
 # ==============================================================================
 st.title("🧭 Decision Support System")
 st.caption("Complete steps A to C and click Calculate to generate rankings, charts, and recommendations.")
 
 # ==============================================================================
-# الصف العلوي: (A على الشمال) و (B على اليمين) -> على الموبايل يظهر A ثم B
+# Top Layout: Left Column (Sections A & C) and Right Column (Section B)
 # ==============================================================================
 col_top_left, col_top_right = st.columns([1, 1.15], gap="medium")
 
-# --- العمود الشمال: A. Problem Definition ---
+# --- Left Column: Section A (Problem Definition) & Section C (Techniques) ---
 with col_top_left:
     with st.container(border=True, key="section_a"):
         st.subheader("A. Problem Definition")
@@ -98,7 +83,20 @@ with col_top_left:
                 name = st.text_input(f"#{i+1}", value=default_val, key=f"alt_{i}")
                 alternatives.append(name)
 
-# --- العمود اليمين: B. Data Input ---
+    with st.container(border=True, key="section_c"):
+        st.subheader("C. Apply Decision Techniques")
+        col_c1, col_c2 = st.columns([2.2, 1])
+        with col_c1:
+            selected_techniques = st.multiselect(
+                "Choose Techniques:",
+                options=["Decision Matrix", "Decision Analysis"],
+                default=["Decision Matrix", "Decision Analysis"],
+                label_visibility="collapsed"
+            )
+        with col_c2:
+            calculate_clicked = st.button("🚀 Calculate", type="primary", use_container_width=True)
+
+# --- Right Column: Section B (Data Input with Tabs) ---
 with col_top_right:
     with st.container(border=True, key="section_b"):
         st.subheader("B. Data Input")
@@ -157,22 +155,7 @@ with col_top_right:
                 st.error(f"⚠️ Probabilities sum to {sum(probs):.2f}. Must equal 1.00!")
 
 # ==============================================================================
-# الصف الأوسط: C. Apply Decision Techniques (يظهر بعد B على كل الأجهزة)
-# ==============================================================================
-with st.container(border=True, key="section_c"):
-    st.subheader("C. Apply Decision Techniques")
-    col_c1, col_c2 = st.columns([3, 1])
-    with col_c1:
-        selected_techniques = st.multiselect(
-            "Choose Techniques:",
-            options=["Decision Matrix", "Decision Analysis"],
-            default=["Decision Matrix", "Decision Analysis"],
-            label_visibility="collapsed"
-        )
-    with col_c2:
-        calculate_clicked = st.button("🚀 Calculate", type="primary", use_container_width=True)
-# ==============================================================================
-# التحكم في زر Calculate (النتايج لا تظهر ولا تتحدث إلا عند الضغط على الزر)
+# Session State Management (Trigger calculations only on Calculate button click)
 # ==============================================================================
 if "calculated" not in st.session_state:
     st.session_state.calculated = False
@@ -190,7 +173,7 @@ if calculate_clicked:
     }
 
 # ==============================================================================
-# D. Results & Recommendation
+# Section D: Results & Recommendation
 # ==============================================================================
 with st.container(border=True, key="section_d"):
     if not st.session_state.calculated:
@@ -215,7 +198,7 @@ with st.container(border=True, key="section_d"):
         else:
             dm_winner, emv_winner = None, None
 
-            # --- 1. Decision Matrix ---
+            # --- 1. Weighted Decision Matrix Results ---
             if "Decision Matrix" in data["techniques"]:
                 st.markdown("#### 1️⃣ Decision Matrix")
                 dm_res = solve_decision_matrix(data["dm_df"], data["weights"])
@@ -253,11 +236,11 @@ with st.container(border=True, key="section_d"):
                     )
                     st.plotly_chart(fig_dm, use_container_width=True)
 
-            # --- 2. Decision Analysis ---
+            # --- 2. Decision Analysis (Uncertainty & Risk) Results ---
             if "Decision Analysis" in data["techniques"]:
                 st.markdown("#### 2️⃣ Decision Analysis (Uncertainty & Risk)")
-                da_input_for_haya = data["da_df"].set_index("Alternative")
-                da_summary_raw, _, da_winners = solve_decision_analysis(da_input_for_haya, data["probs"], data["alpha"])
+                da_input_df = data["da_df"].set_index("Alternative")
+                da_summary_raw, _, da_winners = solve_decision_analysis(da_input_df, data["probs"], data["alpha"])
                 
                 da_summary = da_summary_raw.reset_index()
                 da_summary.rename(columns={
@@ -289,7 +272,7 @@ with st.container(border=True, key="section_d"):
                     )
                     st.success(f"💰 **EMV Winner:** {emv_winner} ({emv_top_val:.1f}K)")
 
-                # --- الصف السفلي: الرسمة على الشمال + التفسير النهائي الواحد على اليمين ---
+                # --- Bottom Row: Grouped Comparison Chart & Final Decision Explanation ---
                 if len(data["techniques"]) == 2 and dm_winner and emv_winner:
                     c_chart, c_exp = st.columns([1.65, 1], gap="medium")
                 else:
