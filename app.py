@@ -23,6 +23,22 @@ st.html("""
     padding: 16px !important;
 }
 
+@media (max-width: 768px) {
+    div[data-testid="stHorizontalBlock"]:has(.st-key-section_a) {
+        display: flex !important;
+        flex-direction: column !important;
+    }
+    div[data-testid="stColumn"]:has(.st-key-section_a) {
+        display: contents !important;
+    }
+    div[data-testid="stColumn"]:has(.st-key-section_b) {
+        display: contents !important;
+    }
+    .st-key-section_a { order: 1 !important; }
+    .st-key-section_b { order: 2 !important; }
+    .st-key-section_c { order: 3 !important; }
+}
+
 /* Headings */
 .st-key-section_a h2,
 .st-key-section_b h2,
