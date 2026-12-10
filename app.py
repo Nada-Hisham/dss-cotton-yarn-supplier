@@ -71,11 +71,11 @@ st.title("🧭 Decision Support System")
 st.caption("Complete steps A to C and click Calculate to generate rankings, charts, and recommendations.")
 
 # ==============================================================================
-# الصف العلوي: (A + C على الشمال) و (B على اليمين)
+# الصف العلوي: (A على الشمال) و (B على اليمين) -> على الموبايل يظهر A ثم B
 # ==============================================================================
 col_top_left, col_top_right = st.columns([1, 1.15], gap="medium")
 
-# --- العمود الشمال: يحتوي على A وتحته مباشرة C ---
+# --- العمود الشمال: A. Problem Definition ---
 with col_top_left:
     with st.container(border=True, key="section_a"):
         st.subheader("A. Problem Definition")
@@ -98,20 +98,7 @@ with col_top_left:
                 name = st.text_input(f"#{i+1}", value=default_val, key=f"alt_{i}")
                 alternatives.append(name)
 
-    with st.container(border=True, key="section_c"):
-        st.subheader("C. Apply Decision Techniques")
-        col_c1, col_c2 = st.columns([2.2, 1])
-        with col_c1:
-            selected_techniques = st.multiselect(
-                "Choose Techniques:",
-                options=["Decision Matrix", "Decision Analysis"],
-                default=["Decision Matrix", "Decision Analysis"],
-                label_visibility="collapsed"
-            )
-        with col_c2:
-            calculate_clicked = st.button("🚀 Calculate", type="primary", use_container_width=True)
-
-# --- العمود اليمين: B. Data Input بنظام Tabs وتوسيط كامل للأعمدة ---
+# --- العمود اليمين: B. Data Input ---
 with col_top_right:
     with st.container(border=True, key="section_b"):
         st.subheader("B. Data Input")
@@ -169,6 +156,21 @@ with col_top_right:
             if round(sum(probs), 2) != 1.0:
                 st.error(f"⚠️ Probabilities sum to {sum(probs):.2f}. Must equal 1.00!")
 
+# ==============================================================================
+# الصف الأوسط: C. Apply Decision Techniques (يظهر بعد B على كل الأجهزة)
+# ==============================================================================
+with st.container(border=True, key="section_c"):
+    st.subheader("C. Apply Decision Techniques")
+    col_c1, col_c2 = st.columns([3, 1])
+    with col_c1:
+        selected_techniques = st.multiselect(
+            "Choose Techniques:",
+            options=["Decision Matrix", "Decision Analysis"],
+            default=["Decision Matrix", "Decision Analysis"],
+            label_visibility="collapsed"
+        )
+    with col_c2:
+        calculate_clicked = st.button("🚀 Calculate", type="primary", use_container_width=True)
 # ==============================================================================
 # التحكم في زر Calculate (النتايج لا تظهر ولا تتحدث إلا عند الضغط على الزر)
 # ==============================================================================
